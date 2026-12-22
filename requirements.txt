@@ -1,0 +1,15 @@
+# Build-time dependencies. Installed with:
+#   python3 -m pip install --require-hashes --only-binary=:all: -r requirements.txt
+# Hashes are for the linux aarch64 / CPython 3.13 wheels (for example a Raspberry Pi). Another platform needs its own hashes:
+# download the same versions' wheels for it, hash them (sha256sum), compare with pypi.org, and add a --hash line for each.
+# Versions were chosen to be at least ~3 weeks old on 2026-11-14 (pyproj 2026-09-05, shapely 2026-10-07,
+# numpy 2026-10-10, certifi 2026-10-23). Each sha256 was compared with the digest on pypi.org/pypi/<name>/<version>/json.
+# To bump: re-download, re-hash, re-compare, change all together.
+certifi==2026.10.23 \
+    --hash=sha256:e9b54de76e530bb6cf0ccd036787103acb58fd42ba930ea8bf948ddbaa2f61d1
+numpy==2.5.4 \
+    --hash=sha256:1c2e71b04c6cad90026e544501bbe0ab9290fa8a4d845e7e8c0d124fb429c988
+pyproj==3.8.0 \
+    --hash=sha256:8e01abceec40fd8326637cc207a4da089a3c3f61e64001cbd86951c746c54085
+shapely==2.2.0 \
+    --hash=sha256:4ed79beb8d4b6cc7c67780fd381feed25848a5f9b8a2385ac5711eccd115647a

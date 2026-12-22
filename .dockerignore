@@ -1,0 +1,18 @@
+# Nothing here is ever sent to Docker as part of a build.
+# The downloaded sources and the generated map data stay out of every image (they are mounted at run time).
+data
+site/data
+# History, environments and secrets (keys and certificates at any depth: a bare *.key would only match the top folder)
+.git
+.env
+**/*.key
+**/*.pem
+**/*.crt
+.venv
+node_modules
+# Not needed in an image
+docs
+site/js/*.test.mjs
+__pycache__
+.pytest_cache
+*.log

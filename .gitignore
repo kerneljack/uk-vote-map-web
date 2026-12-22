@@ -1,0 +1,20 @@
+# Third-party downloads: large, and their licences are not ours to redistribute
+/data/
+# The generated map data (rebuild with scripts/build.sh); the site/ folder is otherwise committed
+/site/data/
+# Browser-test and editor leftovers
+node_modules/
+*.log
+# Python / test caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Local Docker settings (copy .env.example to .env): never commit
+.env
+
+# Private keys and certificates (scripts/make-cert.sh can write them into any folder, including this one)
+*.key
+*.pem
+*.crt

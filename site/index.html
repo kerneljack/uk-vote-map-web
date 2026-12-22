@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Great Britain elections and house prices</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/maplibre-gl-6.15.0/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#details">Skip to the area details</a>
+
+  <header class="top">
+    <h1>Great Britain elections and house prices</h1>
+    <div class="controls" role="group" aria-label="Map options">
+      <fieldset>
+        <legend>Election</legend>
+        <label><input type="radio" name="view" value="general" checked> 2024 general election</label>
+        <label><input type="radio" name="view" value="local"> Local elections, May 2026</label>
+      </fieldset>
+      <fieldset id="local-set-group" hidden>
+        <legend>Local areas</legend>
+        <label><input type="radio" name="localSet" value="wards" checked> District wards</label>
+        <label><input type="radio" name="localSet" value="divisions"> County divisions</label>
+      </fieldset>
+      <fieldset>
+        <legend>Colour the map by</legend>
+        <label><input type="radio" name="layer" value="party" checked> Winning party</label>
+        <label><input type="radio" name="layer" value="share"> A party's share of the vote</label>
+        <label><input type="radio" name="layer" value="price"> Median house price</label>
+      </fieldset>
+      <fieldset id="party-group" hidden>
+        <legend>Party</legend>
+        <select id="party" aria-label="Party whose share of the vote is shown"></select>
+      </fieldset>
+      <fieldset id="price-filter-group" hidden>
+        <legend>Show areas up to</legend>
+        <input id="price-limit" type="range" aria-label="Highest median house price to show" aria-describedby="price-limit-summary">
+        <label for="price-limit-number">or type a price</label>
+        <input id="price-limit-number" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="e.g. 200k" size="9">
+        <p id="price-limit-summary" class="limit-summary" aria-live="polite"></p>
+      </fieldset>
+      <div class="search">
+        <label for="search">Find an area by name</label>
+        <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Type at least two letters"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results">
+        <ul id="search-results" role="listbox" aria-label="Matching areas" hidden></ul>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="map" role="region" aria-label="Map of Great Britain. Use the search box to find an area, or the details panel to read an area's figures."></div>
+
+    <section id="legend" class="panel" aria-labelledby="legend-title">
+      <h2 id="legend-title">Legend</h2>
+      <ul id="legend-list"></ul>
+      <p id="legend-note" class="note"></p>
+    </section>
+
+    <section id="details" class="panel" aria-labelledby="details-title" aria-live="polite">
+      <h2 id="details-title">Area details</h2>
+      <div id="details-body"><p class="note">Move over an area, or search for one by name.</p></div>
+    </section>
+
+    <p id="status" class="status" role="status"></p>
+  </main>
+
+  <footer id="attribution">
+    <h2>Data sources and licences</h2>
+    <ul>
+      <li>General election results: House of Commons Library. Contains Parliamentary information licensed under the <a href="https://spdx.org/licenses/OPL-UK-3.0.html" rel="noopener noreferrer">Open Parliament Licence v3.0</a>.</li>
+      <li>Local election results: <a href="https://democracyclub.org.uk" rel="noopener noreferrer">Democracy Club</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>. Changed: votes are totalled by party for each ward or division, and some party names are shortened (for example, Labour and Co-operative Party is shown as Labour).</li>
+      <li>House prices: Contains HM Land Registry data © Crown copyright and database right 2021. This data is licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" rel="noopener noreferrer">Open Government Licence v3.0</a>.</li>
+      <li>Area boundaries and postcode lookup: Contains OS data © Crown copyright and database right 2026. Contains Royal Mail data © Royal Mail copyright and database right 2026. Source: Office for National Statistics licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" rel="noopener noreferrer">Open Government Licence v.3.0</a>.</li>
+      <li>House prices cover England and Wales only. Medians use standard sales in the 12 months to the date shown, and need at least 10 sales.</li>
+      <li>Map drawn with MapLibre GL JS (BSD-3-Clause licence).</li>
+    </ul>
+  </footer>
+
+  <script type="module" src="js/app.mjs"></script>
+</body>
+</html>

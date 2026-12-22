@@ -1,0 +1,136 @@
+/* Light and dark themes use the dataviz palette's own surface and ink values. */
+:root {
+  color-scheme: light dark;
+  --plane: #f9f9f7;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #6b6a65;
+  --hairline: #e1e0d9;
+  --focus: #1c5cab;
+  --error: #b42318;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --plane: #0d0d0d;
+    --surface: #1a1a19;
+    --ink: #f0efec;
+    --ink-2: #c3c2b7;
+    --muted: #a3a29b;
+    --hairline: #2c2c2a;
+    --focus: #86b6ef;
+    --error: #ff8a7a;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--plane);
+}
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.skip-link {
+  position: absolute; left: 8px; top: -60px; z-index: 30;
+  padding: 8px 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--hairline);
+}
+.skip-link:focus { top: 8px; }
+
+/* ---- header and controls ---- */
+.top {
+  padding: 10px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--hairline);
+}
+.top h1 { margin: 0 0 6px; font-size: 1.15rem; font-weight: 650; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: flex-start; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; font-size: 0.78rem; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+fieldset label { display: inline-block; margin-right: 14px; padding: 4px 0; cursor: pointer; }
+input[type="radio"] { margin-right: 6px; accent-color: #6849ab; }
+#price-filter-group input[type="range"] { width: 16rem; max-width: 100%; vertical-align: middle; accent-color: #6849ab; }
+#price-filter-group #price-limit-number { width: 6.5rem; }
+#price-filter-group label { margin-left: 8px; margin-right: 6px; }
+.limit-summary { margin: 2px 0 0; font-size: 0.9rem; }
+
+.search { position: relative; min-width: 250px; flex: 1 1 250px; max-width: 420px; }
+.search label { display: block; font-size: 0.78rem; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.search input {
+  width: 100%; padding: 8px 10px; font: inherit; color: var(--ink);
+  background: var(--plane); border: 1px solid var(--muted); border-radius: 6px;
+}
+#search-results {
+  position: absolute; z-index: 20; left: 0; right: 0; top: 100%;
+  margin: 2px 0 0; padding: 4px; list-style: none; max-height: 50vh; overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--muted); border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+#search-results li { padding: 8px 10px; border-radius: 4px; cursor: pointer; }
+#search-results li:hover, #search-results li[aria-selected="true"] { background: var(--hairline); }
+#search-results li.none { color: var(--muted); cursor: default; }
+#search-results .context { color: var(--ink-2); }
+
+/* ---- map and panels ---- */
+main { position: relative; min-height: 78vh; }   /* the UK is tall: give the map room, the footer can be scrolled to */
+#map { position: absolute; inset: 0; }
+
+.panel {
+  position: absolute; z-index: 5;
+  width: min(330px, calc(100% - 24px));
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border: 1px solid var(--hairline); border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+}
+#details { left: 12px; top: 12px; max-height: calc(100% - 24px); overflow-y: auto; }
+#legend { left: 12px; bottom: 36px; max-height: 45%; overflow-y: auto; }
+.panel h2 { margin: 0 0 6px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-2); }
+.panel h3 { margin: 0; font-size: 1.1rem; }
+.panel h4 { margin: 10px 0 2px; font-size: 0.85rem; color: var(--ink-2); }
+.panel ul { margin: 0; padding: 0; list-style: none; }
+.panel li { margin: 2px 0; }
+.context { margin: 0; color: var(--ink-2); font-size: 0.9rem; }
+.note { margin: 6px 0 0; color: var(--muted); font-size: 0.85rem; }
+
+#legend-list li { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+.swatch { flex: none; width: 16px; height: 16px; border-radius: 3px; border: 1px solid rgba(128, 128, 128, 0.55); }
+
+.status {
+  position: absolute; z-index: 6; right: 12px; bottom: 8px; margin: 0;
+  padding: 2px 8px; font-size: 0.8rem; color: var(--ink-2);
+  background: color-mix(in srgb, var(--surface) 85%, transparent); border-radius: 4px;
+}
+.status.error { color: var(--error); font-weight: 600; }
+
+/* MapLibre's own zoom buttons follow the theme. Its icons are dark images, so they are inverted on a dark surface. */
+.maplibregl-ctrl-group { background: var(--surface); }
+@media (prefers-color-scheme: dark) {
+  .maplibregl-ctrl-icon { filter: invert(1); }
+  .maplibregl-ctrl-group:not(:empty) { box-shadow: 0 0 0 1px var(--hairline); }
+}
+
+/* ---- footer ---- */
+footer { padding: 12px 16px 18px; background: var(--surface); border-top: 1px solid var(--hairline); font-size: 0.82rem; color: var(--ink-2); }
+footer h2 { margin: 0 0 6px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+footer ul { margin: 0; padding-left: 18px; }
+footer li { margin: 2px 0; }
+footer a { color: var(--ink); }
+
+/* ---- phones: the map first, the panels below it ---- */
+@media (max-width: 720px) {
+  main { display: flex; flex-direction: column; min-height: 0; }
+  #map { position: relative; inset: auto; height: 58vh; min-height: 320px; }
+  .panel { position: static; width: auto; margin: 8px; max-height: none; box-shadow: none; }
+  .status { position: static; align-self: flex-end; margin: 0 8px 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }

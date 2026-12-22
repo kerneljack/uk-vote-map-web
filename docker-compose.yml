@@ -1,0 +1,99 @@
+# uk-vote-map in Docker. Values come from .env next to this file (see .env.example).
+#
+#   cp .env.example .env            then set PI_LAN_IP (the address of THIS machine on your private network)
+#   docker compose config           prints the file with your values filled in: read it before the first start
+#   docker compose build web
+#   docker compose up -d web        the site is now on https://<PI_LAN_IP>:8088 (self-signed; point your reverse proxy there with proxy_pass https://...)
+#
+# Refresh the data (the tools container has no network and runs as you):
+#   docker compose --profile tools build tools
+#   docker compose --profile tools run --rm tools                   rebuilds the map data from data/samples
+# (The container runs the scripts/build.sh baked into the image: after editing the file names in it, build the image again.
+# The Python tests run while the image is built.)
+#
+# The web container never has to be rebuilt or restarted for new data: it re-reads the mounted folder.
+services:
+  web:
+    image: uk-vote-map-web:${IMAGE_TAG:-dev}
+    build:
+      context: .
+      target: web
+      args:
+        WEB_IMAGE: ${WEB_IMAGE:-nginx/nginx-unprivileged:1.30.9-alpine-slim@sha256:2f4941bde3c236817a85477f838e0a327cca4f221a20d01bcd49d5b34153636f}
+    container_name: uk-vote-map
+    restart: unless-stopped
+    init: true
+
+    # Hardening: non-root (the image's own user), nothing writable but a small temporary folder, no capabilities, no escalation.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:size=16m,mode=1777,noexec,nosuid
+    mem_limit: ${MEM_LIMIT:-256m}
+    pids_limit: 64
+
+    # Published on ONE LAN address only, which you must choose in .env. (A bare port number would listen on every interface.)
+    ports:
+      - "${PI_LAN_IP:?set PI_LAN_IP in .env}:${APP_PORT:-8088}:8443"
+
+    # The generated map data, read-only. It lives outside the image, so a refresh needs no rebuild. The folder ABOVE the data is
+    # mounted (Nginx serves /data/ from /srv/site/data): a refresh replaces SITE_OUT/data with a new folder, and a mount of that
+    # folder itself would keep showing the old, deleted one until the container restarted.
+    # The certificate and key for HTTPS (app.crt and app.key; make them with scripts/make-cert.sh), read-only. Required.
+    volumes:
+      - ${SITE_OUT:-./data/site}:/srv/site:ro
+      - ${TLS_CERT_DIR:?set TLS_CERT_DIR in .env}:/certs:ro
+
+    networks: [ukvotemap]
+
+    healthcheck:
+      # A loopback-only plain-HTTP listener inside the container (the public one is HTTPS with the server's own certificate, which does
+      # not name 127.0.0.1). /healthz answers without touching any file, so it is healthy even before the data exists.
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8081/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  tools:
+    profiles: ["tools"]
+    image: uk-vote-map-tools:${IMAGE_TAG:-dev}
+    build:
+      context: .
+      target: tools
+      args:
+        TOOLS_IMAGE: ${TOOLS_IMAGE:-python:3.13.18-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7}
+    # As YOU, so the files it writes are yours and not root's (root-owned files would break your git and your next build).
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:size=64m,mode=1777,noexec,nosuid
+    # The build reads local files and writes local files: it needs no network at all.
+    network_mode: none
+    mem_limit: ${TOOLS_MEM_LIMIT:-2g}
+    pids_limit: 128
+    working_dir: /app
+    volumes:
+      # The downloaded sources, read-only.
+      - ./data/samples:/app/data/samples:ro
+      # The output folder. The PARENT of data/ is mounted, because the writer swaps a sibling folder into place and a mount
+      # point itself cannot be swapped.
+      - ${SITE_OUT:-./data/site}:/out
+    command: ["./scripts/build.sh", "--out", "/out/data"]
+
+# A network of its own with a fixed bridge name, so firewall rules (in the DOCKER-USER chain) can name it.
+networks:
+  ukvotemap:
+    name: ukvotemap_net
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-ukvotemap
